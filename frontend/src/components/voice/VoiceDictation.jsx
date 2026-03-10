@@ -1,14 +1,22 @@
 /**
  * components/voice/VoiceDictation.jsx
+<<<<<<< HEAD
  * Compatible avec useSpeechRecognition basé sur MediaRecorder + Groq Whisper.
  * Aucune dépendance Google — fonctionne en HTTP local et réseau restreint.
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
+=======
+ * Version avec logs de debug complets
+ */
+
+import { useState, useCallback, useRef } from 'react';
+>>>>>>> upstream/main
 import useSpeechRecognition from '../../hooks/useSpeechRecognition';
 import useVoiceToForm from '../../hooks/useVoiceToForm';
 
 const STATES = {
+<<<<<<< HEAD
   idle:         { color: '#00a8ff', bg: 'rgba(0,168,255,0.1)',  border: 'rgba(0,168,255,0.25)',  label: 'Dicter'         },
   listening:    { color: '#ff4d6a', bg: 'rgba(255,77,106,0.1)', border: 'rgba(255,77,106,0.4)',  label: 'Enregistrement' },
   transcribing: { color: '#9b8afb', bg: 'rgba(155,138,251,0.1)',border: 'rgba(155,138,251,0.35)',label: 'Transcription'  },
@@ -18,6 +26,15 @@ const STATES = {
 };
 
 // ── Icônes ────────────────────────────────────────────────────────
+=======
+  idle:        { color: '#00a8ff', bg: 'rgba(0,168,255,0.1)',   border: 'rgba(0,168,255,0.25)',   label: 'Dicter'       },
+  listening:   { color: '#ff4d6a', bg: 'rgba(255,77,106,0.1)',  border: 'rgba(255,77,106,0.4)',   label: 'Écoute...'    },
+  extracting:  { color: '#f5a623', bg: 'rgba(245,166,35,0.1)',  border: 'rgba(245,166,35,0.35)',  label: 'Analyse...'   },
+  success:     { color: '#00e5a0', bg: 'rgba(0,229,160,0.1)',   border: 'rgba(0,229,160,0.35)',   label: 'Rempli !'     },
+  error:       { color: '#ff4d6a', bg: 'rgba(255,77,106,0.08)', border: 'rgba(255,77,106,0.3)',   label: 'Erreur'       },
+};
+
+>>>>>>> upstream/main
 function MicIcon({ size = 18, color = 'currentColor' }) {
   return (
     <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={1.8}>
@@ -26,6 +43,10 @@ function MicIcon({ size = 18, color = 'currentColor' }) {
     </svg>
   );
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> upstream/main
 function StopIcon({ size = 18 }) {
   return (
     <svg width={size} height={size} fill="currentColor" viewBox="0 0 24 24">
@@ -33,25 +54,46 @@ function StopIcon({ size = 18 }) {
     </svg>
   );
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> upstream/main
 function SpinnerIcon({ size = 16, color = '#f5a623' }) {
   return (
     <div style={{
       width: size, height: size,
+<<<<<<< HEAD
       border: `2px solid ${color}30`, borderTopColor: color,
       borderRadius: '50%', animation: 'voice-spin 0.7s linear infinite',
+=======
+      border: `2px solid ${color}30`,
+      borderTopColor: color,
+      borderRadius: '50%',
+      animation: 'voice-spin 0.7s linear infinite',
+>>>>>>> upstream/main
     }} />
   );
 }
 
+<<<<<<< HEAD
 // ── Ondes sonores animées ─────────────────────────────────────────
+=======
+>>>>>>> upstream/main
 function SoundWave({ active, color }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 2, height: 16 }}>
       {[0, 1, 2, 3, 4].map(i => (
         <div key={i} style={{
+<<<<<<< HEAD
           width: 3, borderRadius: 2, background: color,
           height: active ? `${8 + Math.sin(i * 1.2) * 6}px` : '4px',
           animation: active ? 'voice-wave 0.8s ease-in-out infinite' : 'none',
+=======
+          width: 3, borderRadius: 2,
+          background: color,
+          height: active ? `${8 + Math.sin(i * 1.2) * 6}px` : '4px',
+          animation: active ? `voice-wave 0.8s ease-in-out infinite` : 'none',
+>>>>>>> upstream/main
           animationDelay: `${i * 0.12}s`,
           transition: 'height 0.2s ease',
         }} />
@@ -60,6 +102,7 @@ function SoundWave({ active, color }) {
   );
 }
 
+<<<<<<< HEAD
 // ── Timer d'enregistrement ────────────────────────────────────────
 function RecordTimer({ running }) {
   const [seconds, setSeconds] = useState(0);
@@ -89,6 +132,8 @@ function RecordTimer({ running }) {
 }
 
 // ── Labels des champs ─────────────────────────────────────────────
+=======
+>>>>>>> upstream/main
 const FIELD_LABELS = {
   nom: 'Nom', prenom: 'Prénom', date_naissance: 'Date naissance',
   lieu_naissance: 'Lieu naissance', sexe: 'Sexe', telephone: 'Téléphone',
@@ -112,27 +157,51 @@ const FIELD_LABELS = {
   plan_traitement: 'Plan traitement', prochain_rdv: 'Prochain RDV',
 };
 
+<<<<<<< HEAD
 // ── Panel transcription + résultats ──────────────────────────────
 function TranscriptPanel({ transcript, fields, uiState, color }) {
+=======
+function TranscriptPanel({ transcript, interimText, fields, color }) {
+>>>>>>> upstream/main
   const hasFields = fields && Object.keys(fields).length > 0;
 
   return (
     <div style={{
+<<<<<<< HEAD
       marginTop: 10, background: 'var(--bg-elevated)',
       border: `1px solid ${color}30`, borderRadius: 10,
       overflow: 'hidden', animation: 'voice-fadein 0.2s ease',
     }}>
       {transcript && (
+=======
+      marginTop: 10,
+      background: 'var(--bg-elevated)',
+      border: `1px solid ${color}30`,
+      borderRadius: 10,
+      overflow: 'hidden',
+      animation: 'voice-fadein 0.2s ease',
+    }}>
+      {(transcript || interimText) && (
+>>>>>>> upstream/main
         <div style={{ padding: '10px 14px', borderBottom: hasFields ? `1px solid ${color}20` : 'none' }}>
           <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', marginBottom: 5, letterSpacing: 0.8, textTransform: 'uppercase' }}>
             Transcription
           </div>
           <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
             {transcript}
+<<<<<<< HEAD
+=======
+            {interimText && (
+              <span style={{ color: 'rgba(255,255,255,0.25)', fontStyle: 'italic' }}>
+                {' '}{interimText}
+              </span>
+            )}
+>>>>>>> upstream/main
           </p>
         </div>
       )}
 
+<<<<<<< HEAD
       {/* Spinner pendant l'extraction LLM */}
       {uiState === 'extracting' && (
         <div style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -141,6 +210,8 @@ function TranscriptPanel({ transcript, fields, uiState, color }) {
         </div>
       )}
 
+=======
+>>>>>>> upstream/main
       {hasFields && (
         <div style={{ padding: '10px 14px' }}>
           <div style={{ fontSize: 10, color: '#00e5a0', marginBottom: 8, letterSpacing: 0.8, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -152,22 +223,41 @@ function TranscriptPanel({ transcript, fields, uiState, color }) {
               <div key={key} style={{
                 padding: '3px 10px', borderRadius: 20,
                 background: 'rgba(0,229,160,0.08)',
+<<<<<<< HEAD
                 border: '1px solid rgba(0,229,160,0.2)', fontSize: 11.5,
+=======
+                border: '1px solid rgba(0,229,160,0.2)',
+                fontSize: 11.5,
+>>>>>>> upstream/main
               }}>
                 <span style={{ color: 'rgba(255,255,255,0.35)', marginRight: 4 }}>
                   {FIELD_LABELS[key] || key}
                 </span>
+<<<<<<< HEAD
                 <span style={{ color: '#00e5a0', fontWeight: 600 }}>{String(val)}</span>
+=======
+                <span style={{ color: '#00e5a0', fontWeight: 600 }}>
+                  {String(val)}
+                </span>
+>>>>>>> upstream/main
               </div>
             ))}
           </div>
         </div>
       )}
 
+<<<<<<< HEAD
       {!hasFields && transcript && uiState !== 'extracting' && (
         <div style={{ padding: '10px 14px' }}>
           <div style={{ fontSize: 12, color: 'rgba(255,77,106,0.8)' }}>
             ⚠️ Aucun champ reconnu — essayez de dicter plus clairement
+=======
+      {/* Message si extraction vide */}
+      {!hasFields && transcript && (
+        <div style={{ padding: '10px 14px' }}>
+          <div style={{ fontSize: 12, color: 'rgba(255,77,106,0.8)' }}>
+            ⚠️ Aucun champ reconnu — essayez de dicter plus clairement (ex: "Nom Benali prénom Mohamed")
+>>>>>>> upstream/main
           </div>
         </div>
       )}
@@ -175,23 +265,43 @@ function TranscriptPanel({ transcript, fields, uiState, color }) {
   );
 }
 
+<<<<<<< HEAD
 // ─────────────────────────────────────────────────────────────────
 // COMPOSANT PRINCIPAL
 // ─────────────────────────────────────────────────────────────────
+=======
+>>>>>>> upstream/main
 export default function VoiceDictation({ formType = 'patient', onFieldsExtracted, compact = false }) {
   const [uiState,         setUiState]         = useState('idle');
   const [extractedFields, setExtractedFields] = useState(null);
   const [showPanel,       setShowPanel]       = useState(false);
+<<<<<<< HEAD
 
   const { extractFields, isExtracting, extractError } = useVoiceToForm(formType);
 
   // ── Callback quand la transcription Whisper est prête ─────
   const handleTranscript = useCallback(async (text) => {
     if (!text?.trim()) return;
+=======
+  const [isPushHeld,      setIsPushHeld]      = useState(false);
+  const holdTimerRef = useRef(null);
+
+  const { extractFields, isExtracting, extractError } = useVoiceToForm(formType);
+
+  // ── Callback quand la transcription est complète ──────────
+  const handleTranscript = useCallback(async (text) => {
+    console.log('🎤 ÉTAPE 1 — Transcription reçue:', text);
+
+    if (!text || text.trim() === '') {
+      console.warn('❌ Transcription vide — rien à envoyer');
+      return;
+    }
+>>>>>>> upstream/main
 
     setUiState('extracting');
     setShowPanel(true);
 
+<<<<<<< HEAD
     const fields = await extractFields(text);
 
     if (fields && Object.keys(fields).length > 0) {
@@ -200,12 +310,29 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
       onFieldsExtracted?.(fields);
       setTimeout(() => setUiState('idle'), 3000);
     } else {
+=======
+    console.log('🔄 ÉTAPE 2 — Envoi au proxy Django...');
+    const fields = await extractFields(text);
+
+    console.log('📦 ÉTAPE 3 — Champs reçus:', fields);
+    console.log('📊 Nombre de champs:', Object.keys(fields || {}).length);
+
+    if (fields && Object.keys(fields).length > 0) {
+      setExtractedFields(fields);
+      setUiState('success');
+      console.log('✅ ÉTAPE 4 — Appel onFieldsExtracted avec:', fields);
+      onFieldsExtracted?.(fields);
+      setTimeout(() => setUiState('idle'), 3000);
+    } else {
+      console.warn('❌ Aucun champ extrait — fields vide ou null');
+>>>>>>> upstream/main
       setUiState('error');
       setTimeout(() => setUiState('idle'), 2500);
     }
   }, [extractFields, onFieldsExtracted]);
 
   const {
+<<<<<<< HEAD
     isListening, isTranscribing, transcript, error,
     supported, start, stop, toggle, reset,
   } = useSpeechRecognition({ onTranscript: handleTranscript });
@@ -214,36 +341,86 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
   const currentUiState = isTranscribing ? 'transcribing'
     : isExtracting    ? 'extracting'
     : isListening     ? 'listening'
+=======
+    isListening, transcript, interimText, error,
+    supported, start, stop, toggle, reset,
+  } = useSpeechRecognition({ onTranscript: handleTranscript });
+
+  const currentUiState = isExtracting ? 'extracting'
+    : isListening ? 'listening'
+>>>>>>> upstream/main
     : uiState;
 
   const s = STATES[currentUiState] || STATES.idle;
 
+<<<<<<< HEAD
   const handleClick = useCallback(() => {
     if (currentUiState === 'extracting' || currentUiState === 'transcribing') return;
+=======
+  // ── Mode push-to-talk ─────────────────────────────────────
+  const handleMouseDown = useCallback(() => {
+    holdTimerRef.current = setTimeout(() => {
+      console.log('🎙️ Push-to-talk activé');
+      setIsPushHeld(true);
+      start();
+    }, 200);
+  }, [start]);
+
+  const handleMouseUp = useCallback(() => {
+    clearTimeout(holdTimerRef.current);
+    if (isPushHeld) {
+      console.log('🎙️ Push-to-talk relâché');
+      setIsPushHeld(false);
+      stop();
+    }
+  }, [isPushHeld, stop]);
+
+  // ── Mode toggle ───────────────────────────────────────────
+  const handleClick = useCallback(() => {
+    if (isPushHeld) return;
+    if (currentUiState === 'extracting') return;
+>>>>>>> upstream/main
     if (currentUiState === 'success' || currentUiState === 'error') {
       reset();
       setExtractedFields(null);
       setUiState('idle');
       return;
     }
+<<<<<<< HEAD
     toggle();
     setShowPanel(true);
   }, [currentUiState, toggle, reset]);
+=======
+    console.log('🎙️ Toggle micro — isListening:', isListening);
+    toggle();
+    setShowPanel(true);
+  }, [isPushHeld, currentUiState, toggle, reset, isListening]);
+>>>>>>> upstream/main
 
   if (!supported) {
     return (
       <div style={{
         padding: '8px 14px', borderRadius: 8, fontSize: 12,
+<<<<<<< HEAD
         background: 'rgba(245,166,35,0.08)', border: '1px solid rgba(245,166,35,0.2)',
         color: '#f5a623',
       }}>
         ⚠️ Saisie vocale non supportée — utilisez un navigateur moderne (Chrome, Firefox, Edge)
+=======
+        background: 'rgba(255,77,106,0.08)', border: '1px solid rgba(255,77,106,0.2)',
+        color: '#ff4d6a',
+      }}>
+        ⚠️ Saisie vocale non supportée — utilisez Chrome ou Edge
+>>>>>>> upstream/main
       </div>
     );
   }
 
+<<<<<<< HEAD
   const isBusy = currentUiState === 'transcribing' || currentUiState === 'extracting';
 
+=======
+>>>>>>> upstream/main
   return (
     <div style={{ position: 'relative' }}>
       <style>{`
@@ -255,6 +432,7 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
 
       {/* ── Bouton principal ── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+<<<<<<< HEAD
         <button
           onClick={handleClick}
           disabled={isBusy}
@@ -272,6 +450,31 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
           }}
         >
           {currentUiState === 'transcribing' || currentUiState === 'extracting' ? (
+=======
+
+        <button
+          onClick={handleClick}
+          onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+          title={isListening ? 'Arrêter — ou maintenir pour push-to-talk' : 'Dicter — ou maintenir pour push-to-talk'}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 8,
+            padding: compact ? '7px 10px' : '8px 16px',
+            background: s.bg,
+            border: `1px solid ${s.border}`,
+            borderRadius: 8,
+            cursor: currentUiState === 'extracting' ? 'wait' : 'pointer',
+            color: s.color,
+            fontSize: 12.5, fontWeight: 600,
+            fontFamily: 'var(--font-body)',
+            transition: 'all 0.2s ease',
+            animation: isListening ? 'voice-pulse 1.5s infinite' : 'none',
+            userSelect: 'none',
+          }}
+        >
+          {currentUiState === 'extracting' ? (
+>>>>>>> upstream/main
             <SpinnerIcon size={16} color={s.color} />
           ) : isListening ? (
             <StopIcon size={16} />
@@ -280,6 +483,7 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
           )}
 
           {isListening && <SoundWave active={true} color={s.color} />}
+<<<<<<< HEAD
           {!compact && <span>{s.label}</span>}
         </button>
 
@@ -294,6 +498,18 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
         )}
 
         {/* Bouton masquer/afficher panel */}
+=======
+
+          {!compact && <span>{s.label}</span>}
+        </button>
+
+        {!compact && (
+          <span style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.2)', letterSpacing: 0.3 }}>
+            {isPushHeld ? '🔴 Push-to-talk actif' : 'Click ou maintenir'}
+          </span>
+        )}
+
+>>>>>>> upstream/main
         {(transcript || extractedFields) && (
           <button
             onClick={() => setShowPanel(v => !v)}
@@ -308,7 +524,11 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
         )}
       </div>
 
+<<<<<<< HEAD
       {/* ── Erreurs ── */}
+=======
+      {/* ── Erreur microphone ou extraction ── */}
+>>>>>>> upstream/main
       {(error || extractError) && (
         <div style={{
           marginTop: 8, padding: '7px 12px', borderRadius: 7, fontSize: 12,
@@ -319,12 +539,21 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
         </div>
       )}
 
+<<<<<<< HEAD
       {/* ── Panel transcription + champs ── */}
       {showPanel && (transcript || extractedFields || currentUiState === 'extracting') && (
         <TranscriptPanel
           transcript={transcript}
           fields={extractedFields}
           uiState={currentUiState}
+=======
+      {/* ── Panel transcription + champs extraits ── */}
+      {showPanel && (transcript || interimText || extractedFields) && (
+        <TranscriptPanel
+          transcript={transcript}
+          interimText={interimText}
+          fields={extractedFields}
+>>>>>>> upstream/main
           color={s.color}
         />
       )}
@@ -333,5 +562,15 @@ export default function VoiceDictation({ formType = 'patient', onFieldsExtracted
 }
 
 export function VoiceMiniButton({ formType, onFieldsExtracted }) {
+<<<<<<< HEAD
   return <VoiceDictation formType={formType} onFieldsExtracted={onFieldsExtracted} compact={true} />;
+=======
+  return (
+    <VoiceDictation
+      formType={formType}
+      onFieldsExtracted={onFieldsExtracted}
+      compact={true}
+    />
+  );
+>>>>>>> upstream/main
 }

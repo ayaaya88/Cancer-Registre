@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 """
 voice/views.py
 Transcription audio via Groq Whisper + extraction NLP via LLaMA.
@@ -9,14 +10,25 @@ import tempfile
 import os
 import requests
 
+=======
+import logging
+>>>>>>> upstream/main
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 from django.conf import settings
+<<<<<<< HEAD
 
 logger = logging.getLogger(__name__)
 
+=======
+import json
+
+logger = logging.getLogger(__name__)
+
+# === PROMPTS (inchangés) ===
+>>>>>>> upstream/main
 PROMPTS = {
     'patient': """Tu es un assistant médical pour un registre du cancer algérien.
 Extrais les informations du patient depuis la dictée vocale du médecin.
@@ -25,7 +37,11 @@ Champs possibles : nom, prenom, date_naissance (YYYY-MM-DD), lieu_naissance,
 sexe (M/F), nationalite, telephone, telephone2, email, adresse, wilaya, commune,
 profession, situation_familiale, nombre_enfants, niveau_instruction,
 id_national, statut_vital, antecedents_personnels, antecedents_familiaux, notes.
+<<<<<<< HEAD
 Les dates en français -> convertir en YYYY-MM-DD.
+=======
+Les dates en français → convertir en YYYY-MM-DD.
+>>>>>>> upstream/main
 N'inclus PAS les champs non mentionnés. Réponds UNIQUEMENT avec le JSON.""",
 
     'diagnostic': """Tu es un assistant médical pour un registre du cancer algérien.
@@ -52,6 +68,7 @@ performance_status, evolution, observations, plan_traitement, prochain_rdv.
 Réponds UNIQUEMENT avec le JSON.""",
 }
 
+<<<<<<< HEAD
 GROQ_API_URL_TRANSCRIBE = "https://api.groq.com/openai/v1/audio/transcriptions"
 GROQ_API_URL_CHAT       = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -176,6 +193,28 @@ def transcribe_audio(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def extract_voice_fields(request):
+=======
+
+def get_groq_client():
+    """Create and return Groq client with proper error handling."""
+    import groq
+    
+    api_key = getattr(settings, 'GROQ_API_KEY', None)
+    
+    if not api_key:
+        raise ValueError("GROQ_API_KEY n'est pas configurée. Veuillez configurer la variable d'environnement GROQ_API_KEY.")
+    
+    if not api_key.strip():
+        raise ValueError("GROQ_API_KEY est vide. Veuillez configurer une clé API Groq valide.")
+    
+    return groq.Groq(api_key=api_key)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def extract_voice_fields(request):
+
+>>>>>>> upstream/main
     transcript = request.data.get('transcript', '').strip()
     form_type  = request.data.get('form_type', 'patient')
 
@@ -184,11 +223,16 @@ def extract_voice_fields(request):
 
     if form_type not in PROMPTS:
         return Response(
+<<<<<<< HEAD
             {'error': 'form_type invalide. Valeurs : ' + str(list(PROMPTS.keys()))},
+=======
+            {'error': f'form_type invalide. Valeurs acceptées : {list(PROMPTS.keys())}'},
+>>>>>>> upstream/main
             status=status.HTTP_400_BAD_REQUEST
         )
 
     try:
+<<<<<<< HEAD
         payload = {
             "model": "llama-3.3-70b-versatile",
             "messages": [
@@ -285,3 +329,68 @@ def debug_voice_config(request):
             if not found else 'Configuration OK'
         ),
     })
+=======
+        # Get Groq client with validation
+        client = get_groq_client()
+
+        completion = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[
+                {"role": "system", "content": PROMPTS[form_type]},
+                {"role": "user", "content": transcript}
+            ],
+            temperature=0.2,
+            max_tokens=1200,
+        )
+
+        text = completion.choices[0].message.content.strip()
+        # Remove markdown code block markers using chr for backticks
+        backtick = chr(96) * 3
+        clean = text.replace(backtick + 'json', '').replace(backtick, '').strip()
+
+        fields = json.loads(clean)
+
+        return Response({
+            'fields': fields,
+            'transcript': transcript
+        })
+
+    except ImportError:
+        # groq package not installed
+        logger.error("Package 'groq' non installé. Exécutez: pip install groq")
+        return Response(
+            {'error': 'Service de reconnaissance vocale non configuré. Veuillez installer le package groq.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE
+        )
+
+    except ValueError as ve:
+        # API key configuration errors - return 503 Service Unavailable
+        logger.error(f"Configuration error: {str(ve)}")
+        return Response(
+            {'error': 'Service de reconnaissance vocale non configuré. Veuillez contacter l\'administrateur.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE
+        )
+
+    except json.JSONDecodeError:
+        return Response(
+            {'fields': {}, 'error': 'Extraction impossible — dictée trop peu claire.'},
+            status=status.HTTP_200_OK
+        )
+
+    except Exception as e:
+        # unexpected error (network, groq-specific, etc.)
+        # already caught ImportError/ValueError/JSONDecodeError above
+        import traceback
+        traceback.print_exc()
+        logger.exception(f"Erreur lors de l'extraction vocale: {str(e)}")
+
+        # send the actual message back when DEBUG=True so frontend can display it
+        payload = {'error': str(e)}
+        if settings.DEBUG:
+            payload['stack'] = traceback.format_exc()
+
+        return Response(
+            payload,
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+>>>>>>> upstream/main
